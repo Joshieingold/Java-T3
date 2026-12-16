@@ -27,9 +27,8 @@ public class LoginController {
     }
 
     @PostMapping("/login")
-    public String loginPost(
-            @ModelAttribute("vmLogin") LoginViewModel vmLogin,
-            BindingResult result) {
+    public String loginPost(@ModelAttribute("vmLogin") LoginViewModel vmLogin,
+                            BindingResult result) {
         IO.println("Login:" + vmLogin);
         if (!loginService.authenticate(vmLogin)) {
             IO.println("  failed");
@@ -52,9 +51,8 @@ public class LoginController {
     }
 
     @PostMapping("/register")
-    public String registerPost(
-            @Valid @ModelAttribute("vmLogin") LoginViewModel vmUser,
-            BindingResult result) {
+    public String registerPost(@Valid @ModelAttribute("vmLogin")
+                               LoginViewModel vmUser, BindingResult result) {
 
         IO.println("Register:" + vmUser);
 
@@ -67,8 +65,12 @@ public class LoginController {
             IO.println("  not match");
             result.rejectValue("password", "noMatch", "Passwords do not match");
         }
-
-        // TODO: Step 6 - add additional field-level validation
+        if (vmUser.getEmail().equals("") && vmUser.getUsername().equals("")) {
+            result.rejectValue("email", "noMatch",
+                               "you must supply either an email or username");
+            result.rejectValue("username", "noMatch",
+                               "you must spply either an email or a username");
+        }
 
         if (result.hasErrors())
             return "register";
