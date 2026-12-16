@@ -93,7 +93,10 @@
         </form>
         <br />
 
-        <!--TODO: Step 5 - add links for Checkout and Delete-->
+        <div th:if="${order.id > 0}">
+            <a th:href="@{/order/{o}/confirm(o=${order.id})}">Checkout</a>
+            <a th:href="@{/order/{o}/delete(o=${order.id})}">Delete Order</a>
+        </div>
     </body>
 </html>
 

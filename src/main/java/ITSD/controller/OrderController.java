@@ -1,10 +1,15 @@
 package ITSD.controller;
 
 import ITSD.entity.*;
+import ITSD.entity.CustomerOrder.OrderStatus;
+import ITSD.entity.CustomerOrder.OrderType;
+import ITSD.entity.CustomerOrder.PaymentType;
 import ITSD.service.LoginService;
 import ITSD.service.PizzaService;
 import ITSD.viewModel.PizzaViewModel;
 import jakarta.validation.Valid;
+import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -122,8 +127,7 @@ public class OrderController {
         throws Exception {
 
         IO.println("edit order POST, " + vmPizza);
-        // TODO: Step 4 - validate the fields in vmPizza
-        // idk what you want me to validate.
+        // NOTE: idk what you want me to validate.
         if (vmPizza.getQuantity() < 0) {
             return "redirect:/";
         }
@@ -181,8 +185,14 @@ public class OrderController {
         throws Exception {
 
         IO.println("confirm POST, order=" + order);
-
-        // TODO: Step 5 - validate the tip & payment
+        if (order.getTip().compareTo(BigDecimal.valueOf(0)) < 0) {
+            return "redirect:/";
+        }
+        if (order.getPaymentType().equals(PaymentType.CASH)) {
+            if (order.getOrderType().equals(OrderType.DELIVERY)) {
+                return "redirect:/";
+            }
+        }
 
         if (result.hasErrors()) {
             IO.println("  not valid");
@@ -193,11 +203,15 @@ public class OrderController {
             return "order/confirm";
         }
 
-        // TODO: Step 5 - retrieve the CustomerOrder instance
+        CustomerOrder foundOrder = pizzaService.getOrder(order.getId());
 
-        // TODO: Step 5 - transfer fields from the Confirm FORM
+        foundOrder.setTip(order.getTip());
+        foundOrder.setPaymentType(order.getPaymentType());
+        foundOrder.setOrderType(order.getOrderType());
 
-        // TODO: Step 5 - save the order in the database
+        foundOrder.setOrderStatus(OrderStatus.SUBMITTED);
+        foundOrder.computePickupTime();
+        pizzaService.saveOrder(foundOrder);
         // set the order status
         // complete CustomerOrder.computePickupTime()
 
