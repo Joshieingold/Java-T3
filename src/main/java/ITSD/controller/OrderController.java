@@ -186,11 +186,11 @@ public class OrderController {
 
         IO.println("confirm POST, order=" + order);
         if (order.getTip().compareTo(BigDecimal.valueOf(0)) < 0) {
-            return "redirect:/";
+            return "order/confirm";
         }
         if (order.getPaymentType().equals(PaymentType.CASH)) {
             if (order.getOrderType().equals(OrderType.DELIVERY)) {
-                return "redirect:/";
+                return "order/confirm";
             }
         }
 
