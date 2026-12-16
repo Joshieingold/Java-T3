@@ -5,6 +5,7 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.sql.Date;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -84,7 +85,14 @@ public class CustomerOrder {
     }
 
     public void computePickupTime() {
-        // TODO: Step 5 - compute pick up time
+        LocalDateTime time = LocalDateTime.now();
+        int pizzaTimeInMins = 20 * getQuantity();
+        LocalDateTime newPizzaTIME = time.plusMinutes(pizzaTimeInMins);
+        if (getTip().equals(BigDecimal.valueOf(0))) {
+            // PUNISH
+            newPizzaTIME.plusMinutes(20);
+        }
+        setPickupTime(newPizzaTIME);
     }
 
     // getters & setters
