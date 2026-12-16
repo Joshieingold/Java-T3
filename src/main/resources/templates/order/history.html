@@ -25,7 +25,7 @@
                 <td>
                     <a th:href="@{/order/{o}(o=${o.id})}">View</a>
                     <a
-                        th:if="${o.canEdit()"
+                        th:if="${o.canEdit}"
                         th:href="@{/order/{o}/edit/(o=${o.id})}"
                         >Edit</a
                     >
