@@ -1,20 +1,20 @@
 package ITSD.controller;
 
+import ITSD.entity.*;
+import ITSD.service.LoginService;
 import ITSD.service.PizzaService;
 import ITSD.viewModel.PizzaViewModel;
 import jakarta.validation.Valid;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.validation.ObjectError;
 import org.springframework.web.bind.annotation.*;
-import ITSD.entity.*;
-import ITSD.service.LoginService;
-
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Map;
 
 @Controller
 @RequestMapping("/order")
@@ -23,7 +23,8 @@ public class OrderController {
     LoginService loginService;
     PizzaService pizzaService;
 
-    public OrderController(LoginService loginService, PizzaService pizzaService) {
+    public OrderController(LoginService loginService,
+                           PizzaService pizzaService) {
         this.loginService = loginService;
         this.pizzaService = pizzaService;
     }
@@ -40,15 +41,20 @@ public class OrderController {
         CustomerOrder order = pizzaService.getOrder(orderId);
         if (order == null)
             throw new Exception("Order ID not found");
-        // TODO: Step 2 - check that the order belongs to the logged-in user, throw an exception if not
+        if (!Objects.equals(order.getCustomer().getId(),
+                            loginService.getCustomer().getId())) {
+            throw new Exception("User does not own this order");
+        }
         model.addAttribute("order", order);
         return order;
     }
 
-    private CustomerOrder findOrderEdit(Model model, int orderId) throws Exception {
+    private CustomerOrder findOrderEdit(Model model, int orderId)
+        throws Exception {
         CustomerOrder order = findOrder(model, orderId);
-        // TODO: Step 2 - check that the order is editable, throw an exception if not
-            return order;
+        // TODO: Step 2 - check that the order is editable, throw an exception
+        // if not
+        return order;
     }
 
     private void addSizeAndCrust(Model model) {
@@ -57,11 +63,13 @@ public class OrderController {
     }
 
     private void addOrderAndPaymentTypes(Model model) {
-        List<CustomerOrder.OrderType> oTypes = new ArrayList<>(Arrays.asList(CustomerOrder.OrderType.values()));
+        List<CustomerOrder.OrderType> oTypes =
+            new ArrayList<>(Arrays.asList(CustomerOrder.OrderType.values()));
         oTypes.remove(CustomerOrder.OrderType.UNKNOWN);
         model.addAttribute("OrderTypes", oTypes);
 
-        List<CustomerOrder.PaymentType> pTypes = new ArrayList<>(Arrays.asList(CustomerOrder.PaymentType.values()));
+        List<CustomerOrder.PaymentType> pTypes =
+            new ArrayList<>(Arrays.asList(CustomerOrder.PaymentType.values()));
         pTypes.remove(CustomerOrder.PaymentType.UNKNOWN);
         model.addAttribute("PaymentTypes", pTypes);
     }
@@ -78,7 +86,8 @@ public class OrderController {
     }
 
     @GetMapping("/{orderId}")
-    public String orderViewGet(Model model, @PathVariable int orderId) throws Exception {
+    public String orderViewGet(Model model, @PathVariable int orderId)
+        throws Exception {
         CustomerOrder order = findOrder(model, orderId);
         IO.println("View order = " + order);
         return "order/view";
@@ -94,7 +103,8 @@ public class OrderController {
     }
 
     @GetMapping("/{orderId}/edit")
-    public String orderEditGet(Model model, @PathVariable int orderId) throws Exception {
+    public String orderEditGet(Model model, @PathVariable int orderId)
+        throws Exception {
         CustomerOrder order = findOrderEdit(model, orderId);
         IO.println("Edit order = " + order);
         addSizeAndCrust(model);
@@ -103,11 +113,11 @@ public class OrderController {
     }
 
     @PostMapping({"/{orderId}/edit", "/create"})
-    public String orderEditPost(
-            Model model,
-            @PathVariable(required = false) Integer orderId,
-            @Valid @ModelAttribute("vmPizza") PizzaViewModel vmPizza,
-            BindingResult result) throws Exception {
+    public String orderEditPost(Model model,
+                                @PathVariable(required = false) Integer orderId,
+                                @Valid @ModelAttribute("vmPizza")
+                                PizzaViewModel vmPizza, BindingResult result)
+        throws Exception {
 
         IO.println("edit order POST, " + vmPizza);
 
@@ -123,7 +133,7 @@ public class OrderController {
                 IO.println("  " + error);
             addSizeAndCrust(model);
             model.addAttribute("order", order);
-//            dumpModelAttributes(model);
+            //            dumpModelAttributes(model);
             return "order/edit";
         }
 
@@ -139,14 +149,16 @@ public class OrderController {
     // so it happens on GET, rather than POST
     //
     @GetMapping("/{id}/delete")
-    public String pizzaDelete(Model model, @PathVariable("id") int orderId) throws Exception {
+    public String pizzaDelete(Model model, @PathVariable("id") int orderId)
+        throws Exception {
         CustomerOrder order = findOrderEdit(model, orderId);
         pizzaService.deleteOrder(order);
         return "redirect:/";
     }
 
     @GetMapping("/{id}/confirm")
-    public String confirmGet(Model model, @PathVariable("id") int orderId) throws Exception {
+    public String confirmGet(Model model, @PathVariable("id") int orderId)
+        throws Exception {
         CustomerOrder order = findOrderEdit(model, orderId);
         model.addAttribute("order", order);
         addOrderAndPaymentTypes(model);
@@ -155,8 +167,9 @@ public class OrderController {
 
     @PostMapping("/{id}/confirm")
     public String confirmPost(Model model,
-            @Valid @ModelAttribute("order") CustomerOrder order,
-            BindingResult result) throws Exception {
+                              @Valid @ModelAttribute("order")
+                              CustomerOrder order, BindingResult result)
+        throws Exception {
 
         IO.println("confirm POST, order=" + order);
 
@@ -167,7 +180,7 @@ public class OrderController {
             for (ObjectError error : result.getAllErrors())
                 IO.println("  " + error);
             addOrderAndPaymentTypes(model);
-//            dumpModelAttributes(model);
+            //            dumpModelAttributes(model);
             return "order/confirm";
         }
 

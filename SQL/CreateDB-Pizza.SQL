@@ -1,5 +1,3 @@
--- TODO: Step 1 - EXECUTE this script
-
 DROP DATABASE IF EXISTS SpringPizza;
 CREATE DATABASE SpringPizza;
 USE SpringPizza;

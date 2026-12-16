@@ -2,18 +2,16 @@ package ITSD.service;
 
 import ITSD.entity.Customer;
 import ITSD.repository.CustomerRepo;
+import ITSD.viewModel.LoginViewModel;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import ITSD.viewModel.LoginViewModel;
 
 @Service
-public class
-LoginService {
+public class LoginService {
 
-    // TODO: Step 1 - Change your user name
     public static final LoginViewModel autoLoginUser =
-            new LoginViewModel("Chris", "test");
+        new LoginViewModel("joshieingold", "123");
 
     public static final String SESSION_USER_ID = "PizzaUserID";
 
@@ -21,7 +19,8 @@ LoginService {
     CustomerRepo customerRepo;
     HttpSession session;
 
-    public LoginService(PasswordEncoder passwordEncoder, CustomerRepo customerRepo, HttpSession session) {
+    public LoginService(PasswordEncoder passwordEncoder,
+                        CustomerRepo customerRepo, HttpSession session) {
         this.passwordEncoder = passwordEncoder;
         this.customerRepo = customerRepo;
         this.session = session;
@@ -62,7 +61,8 @@ LoginService {
     public boolean authenticate(LoginViewModel vmLogin) {
         if (vmLogin == null)
             return false;
-        Customer dbUser = customerRepo.findByCustomerName(vmLogin.getUsername());
+        Customer dbUser =
+            customerRepo.findByCustomerName(vmLogin.getUsername());
         // TODO: Step 6 - allow username or email
         if (dbUser == null)
             return false;
@@ -80,9 +80,7 @@ LoginService {
         session.invalidate();
     }
 
-    public boolean isLoggedIn() {
-        return getUserId() != 0;
-    }
+    public boolean isLoggedIn() { return getUserId() != 0; }
 
     public Customer getCustomer() {
         int id = getUserId();
@@ -95,8 +93,7 @@ LoginService {
         try {
             customerRepo.save(c);
             return true;
-        } catch (Exception ex)
-        {
+        } catch (Exception ex) {
             IO.println("updateCustomer:" + ex.getMessage());
             return false;
         }
@@ -104,7 +101,8 @@ LoginService {
 
     // ****** private methods ******
 
-    private boolean isValidPassword(String plainTextPassword, String hashedPassword) {
+    private boolean isValidPassword(String plainTextPassword,
+                                    String hashedPassword) {
         return passwordEncoder.matches(plainTextPassword, hashedPassword);
     }
 
@@ -113,7 +111,8 @@ LoginService {
         // auto-login (runs first time only)
         if (bFirst) {
             bFirst = false;
-            Customer me = customerRepo.findByCustomerName(autoLoginUser.getUsername());
+            Customer me =
+                customerRepo.findByCustomerName(autoLoginUser.getUsername());
             if (me != null) {
                 IO.println("auto login");
                 setUserId(me.getId());
@@ -123,11 +122,11 @@ LoginService {
         Object obj = session.getAttribute(SESSION_USER_ID);
         if (obj == null)
             return 0;
-        return (int) obj;
+        return (int)obj;
     }
 
     private void setUserId(int userId) {
-        session.invalidate();   // to prevent Session Fixation
+        session.invalidate(); // to prevent Session Fixation
         session.setAttribute(SESSION_USER_ID, userId);
     }
 }
