@@ -19,14 +19,16 @@
             <tr th:each="o : ${orders}">
                 <td th:text="${o.id}"></td>
                 <td th:text="${o.orderStatus}"></td>
-                <td th:text="${#temporals.formatISO(o.orderDate)}"></td>
+                <td
+                    th:text="${#temporals.format(o.orderDate, 'dd MMM,yyyy')}"
+                ></td>
                 <td th:text="${o.quantity}"></td>
                 <td th:text="${#numbers.formatCurrency(o.grandTotal)}"></td>
                 <td>
                     <a th:href="@{/order/{o}(o=${o.id})}">View</a>
                     <a
                         th:if="${o.canEdit}"
-                        th:href="@{/order/{o}/edit/(o=${o.id})}"
+                        th:href="@{/order/{o}/edit(o=${o.id})}"
                         >Edit</a
                     >
                 </td>

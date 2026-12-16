@@ -70,10 +70,15 @@ public class CustomerOrder {
 
         // Set the price
         setPriceEach(pizzaSize.getPrice().add(pizzaCrust.getPrice()));
-        setSubTotal(subTotal.multiply(BigDecimal.valueOf(quantity)));
-        setHst(BigDecimal.valueOf(0.15));
-        setGrandTotal(this.getSubTotal().multiply(
-            BigDecimal.valueOf(1).add(this.getHst())));
+
+        setSubTotal(getPriceEach().multiply(BigDecimal.valueOf(getQuantity())));
+
+        setHst(BigDecimal.valueOf(0.15).multiply(getSubTotal()));
+
+        setGrandTotal(this.getSubTotal().add((this.getHst())));
+        if (getOrderStatus().equals(OrderStatus.DELIVERED)) {
+            setAmountPaid(getGrandTotal().add(getTip()));
+        }
     }
 
     public void computePickupTime() {
