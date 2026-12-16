@@ -214,7 +214,7 @@ public class OrderController {
         pizzaService.saveOrder(foundOrder);
         // set the order status
         // complete CustomerOrder.computePickupTime()
-
+        model.addAttribute("order", foundOrder);
         return "order/view";
     }
 }

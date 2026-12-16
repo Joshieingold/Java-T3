@@ -73,7 +73,9 @@ public class CustomerOrder {
 
         setSubTotal(getPriceEach().multiply(BigDecimal.valueOf(getQuantity())));
 
-        setHst(BigDecimal.valueOf(0.15).multiply(getSubTotal()));
+        setHst(BigDecimal.valueOf(0.15)
+                   .multiply(getSubTotal())
+                   .setScale(2, RoundingMode.HALF_UP));
 
         setGrandTotal(this.getSubTotal().add((this.getHst())));
         if (getOrderStatus().equals(OrderStatus.DELIVERED)) {
