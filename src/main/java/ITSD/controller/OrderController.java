@@ -122,29 +122,36 @@ public class OrderController {
         throws Exception {
 
         IO.println("edit order POST, " + vmPizza);
-
         // TODO: Step 4 - validate the fields in vmPizza
+        // idk what you want me to validate.
+        if (vmPizza.getQuantity() < 0) {
+            return "redirect:/";
+        }
+        CustomerOrder foundOrder = new CustomerOrder();
+        foundOrder.setCustomer(loginService.getCustomer());
+        if (orderId != null) {
 
-        CustomerOrder order = new CustomerOrder();
-
-        // TODO: Step 4 - create or retrieve a CustomerOrder instance
+            foundOrder = pizzaService.getOrder(orderId);
+        }
 
         if (result.hasErrors()) {
             IO.println("  *** not valid");
             for (ObjectError error : result.getAllErrors())
                 IO.println("  " + error);
             addSizeAndCrust(model);
-            model.addAttribute("order", order);
+            model.addAttribute("order", foundOrder);
             //            dumpModelAttributes(model);
             return "order/edit";
         }
 
-        // TODO: Step 4 - transfer fields from vmPizza to order
+        foundOrder.setQuantity(vmPizza.getQuantity());
+        foundOrder.setPizzaSize(vmPizza.getPizzaSize());
+        foundOrder.setPizzaCrust(vmPizza.getPizzaCrust());
 
-        // TODO: Step 4 - save the order in the database
+        pizzaService.saveOrder(foundOrder);
 
         // re-direct is required to change URL in address bar
-        return "redirect:/order/" + order.getId() + "/edit";
+        return "redirect:/order/" + foundOrder.getId() + "/edit";
     }
 
     // here we are doing DELETE without confirmation,
