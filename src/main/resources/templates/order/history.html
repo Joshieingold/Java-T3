@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:insert="~{fragments/head.html}"></head>
+<body>
+<header th:insert="~{fragments/nav.html}"></header>
+
+<!--/*@thymesVar id="orders" type="List<ITSD.entity.CustomerOrder>"*/-->
+
+<h3>Order History</h3>
+<table>
+    <!-- TODO: Step 2 - add details to the table -->
+    <tr>
+        <th>Order#</th>
+        <th># Pizzas</th>
+    </tr>
+    <tr th:each="o : ${orders}">
+        <td th:text="${o.id}"></td>
+        <td th:text="${o.quantity}"></td>
+        <td>
+            <a th:href="@{/order/{o}(o=${o.id})}" >View</a>
+            <!-- TODO: Step 2 - add edit link when appropriate -->
+        </td>
+    </tr>
+</table>
+</body>
+</html>

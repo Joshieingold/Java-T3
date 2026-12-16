@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:insert="~{fragments/head.html}"></head>
+<body>
+<header th:insert="~{fragments/nav.html}"></header>
+
+<!--/*@thymesVar id="order" type="ITSD.entity.CustomerOrder"*/-->
+<!--/*@thymesVar id="OrderTypes" type="List<ITSD.entity.CustomerOrder.OrderType>"*/-->
+<!--/*@thymesVar id="PaymentTypes" type="List<ITSD.entity.CustomerOrder.PaymentType>"*/-->
+
+<table th:object="${order}">
+    <tr><td>Order #:</td>    <td th:text="*{id}"></td></tr>
+    <tr></tr>
+    <tr><td>Quantity</td>    <td th:text="*{quantity}"></td></tr>
+    <tr><td></td>            <td th:text="*{description}"></td></tr>
+    <tr><td>Sub Total:</td>  <td th:text="${#numbers.formatCurrency(order.subTotal)}"></td></tr>
+    <tr><td>HST:</td>        <td th:text="${#numbers.formatCurrency(order.hst)}"></td></tr>
+    <tr><td>Grand Total:</td><td th:text="${#numbers.formatCurrency(order.grandTotal)}"></td></tr>
+</table>
+<hr>
+<form method="post" th:object="${order}">
+    <div class="formFields">
+    <label class="label">Tip:</label>
+    <div>
+        <input type="number" step="any" th:field="*{tip}" autofocus>
+        <div class="error" th:errors="*{tip}"></div>
+    </div>
+
+    <label class="label">Payment:</label>
+    <div>
+        <select th:field="*{paymentType}">
+            <option value="">Select</option>
+            <option th:each="p : ${PaymentTypes}"
+                    th:value="${p}"
+                    th:text="${p}">
+            </option>
+        </select>
+        <div class="error" th:errors="*{paymentType}"></div>
+    </div>
+
+    <label class="label">Delivery:</label>
+    <div>
+        <select th:field="*{orderType}">
+            <option value="">Select</option>
+            <option th:each="t : ${OrderTypes}"
+                    th:value="${t}"
+                    th:text="${t}">
+            </option>
+        </select>
+        <div class="error" th:errors="*{orderType}"></div>
+    </div>
+    </div>
+    <br>
+    <input type="submit" value="Submit your order">
+    <input type="hidden" th:field="*{id}">
+<!--        for validation to work properly, any fields include above need to included as 'hidden' -->
+    <input type="hidden" th:field="*{subTotal}">
+    <input type="hidden" th:field="*{hst}">
+    <input type="hidden" th:field="*{grandTotal}">
+</form>
+
+</body>
+</html>

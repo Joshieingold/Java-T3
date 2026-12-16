@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:insert="~{fragments/head.html}"></head>
+<body>
+<header th:insert="~{fragments/nav.html}"></header>
+
+<!--/*@thymesVar id="customer" type="ITSD.entity.Customer"*/-->
+<div th:if="${customer}">
+    Welcome <span th:text="${customer.customerName}"></span>!<br>
+    <br>
+    <a th:href="@{/order/history}">Order History</a><br>
+    <br>
+    <a th:href="@{/order/create}">Place an Order !</a><br>
+</div>
+<div th:unless="${customer}">
+    Please Login to see what we have to offer :)
+</div>
+
+
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:insert="~{fragments/head.html}"></head>
+<body>
+<header th:insert="~{fragments/nav.html}"></header>
+
+<a th:href="@{/order/history}">Order History</a><br>
+<br>
+
+<!--/*@thymesVar id="order" type="ITSD.entity.CustomerOrder"*/-->
+
+<form method="post" th:object="${order}">
+    <div style="display: flex">
+        <div style="">
+            <table>
+                <tr><td>Order #:</td>    <td th:text="*{id}"></td></tr>
+                <tr><td>#Pizzas:</td>    <td th:text="*{quantity}"></td></tr>
+            </table>
+        </div>
+        <div style="width: 50px"></div>
+        <div style="">
+            <table>
+                <tr><td>Sub Total:</td>  <td th:text="*{#numbers.formatCurrency(subTotal)}"></td></tr>
+            </table>
+        </div>
+    </div>
+    <hr>
+    <table>
+        <tr><th>Qty</th><th>Pizza</th><th>Each</th><th>Total</th></tr>
+        <tr>
+            <td th:text="*{quantity}"></td>
+            <td th:text="*{description}"></td>
+            <td th:text="*{#numbers.formatCurrency(priceEach)}"></td>
+            <td th:text="*{#numbers.formatCurrency(subTotal)}"></td>
+        </tr>
+    </table>
+</form>
+</body>
+</html>

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:insert="~{fragments/head.html}"></head>
+<body>
+<header th:insert="~{fragments/nav.html}"></header>
+
+<!--/*@thymesVar id="vmLogin" type="ITSD.viewModel.LoginViewModel"*/-->
+
+<form method="post" th:object="${vmLogin}">
+    <table>
+        <!-- TODO: Step 6 - allow username or email -->
+        <tr>
+            <td>Username:</td>
+            <td><input type="text" th:field="*{username}" autofocus required></td>
+        </tr>
+        <tr><td class="error" colspan="2" th:errors="*{username}"></td></tr>
+        <tr>
+            <td>Password:</td>
+            <td><input type="password" th:field="*{password}" required></td>
+        </tr>
+        <tr><td></td><td><input type="submit" value="Login"></td>
+    </table>
+</form>
+
+</body>
+</html>

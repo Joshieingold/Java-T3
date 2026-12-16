@@ -1,0 +1,184 @@
+package ITSD.controller;
+
+import ITSD.service.PizzaService;
+import ITSD.viewModel.PizzaViewModel;
+import jakarta.validation.Valid;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import org.springframework.validation.ObjectError;
+import org.springframework.web.bind.annotation.*;
+import ITSD.entity.*;
+import ITSD.service.LoginService;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+
+@Controller
+@RequestMapping("/order")
+public class OrderController {
+
+    LoginService loginService;
+    PizzaService pizzaService;
+
+    public OrderController(LoginService loginService, PizzaService pizzaService) {
+        this.loginService = loginService;
+        this.pizzaService = pizzaService;
+    }
+
+    // helper methods
+
+    void dumpModelAttributes(Model model) {
+        IO.println("Model dump:");
+        for (Map.Entry<String, Object> entry : model.asMap().entrySet())
+            IO.println("  " + entry.getKey() + " = " + entry.getValue());
+    }
+
+    private CustomerOrder findOrder(Model model, int orderId) throws Exception {
+        CustomerOrder order = pizzaService.getOrder(orderId);
+        if (order == null)
+            throw new Exception("Order ID not found");
+        // TODO: Step 2 - check that the order belongs to the logged-in user, throw an exception if not
+        model.addAttribute("order", order);
+        return order;
+    }
+
+    private CustomerOrder findOrderEdit(Model model, int orderId) throws Exception {
+        CustomerOrder order = findOrder(model, orderId);
+        // TODO: Step 2 - check that the order is editable, throw an exception if not
+            return order;
+    }
+
+    private void addSizeAndCrust(Model model) {
+        model.addAttribute("PizzaSizes", pizzaService.getPizzaSizes());
+        model.addAttribute("PizzaCrusts", pizzaService.getPizzaCrusts());
+    }
+
+    private void addOrderAndPaymentTypes(Model model) {
+        List<CustomerOrder.OrderType> oTypes = new ArrayList<>(Arrays.asList(CustomerOrder.OrderType.values()));
+        oTypes.remove(CustomerOrder.OrderType.UNKNOWN);
+        model.addAttribute("OrderTypes", oTypes);
+
+        List<CustomerOrder.PaymentType> pTypes = new ArrayList<>(Arrays.asList(CustomerOrder.PaymentType.values()));
+        pTypes.remove(CustomerOrder.PaymentType.UNKNOWN);
+        model.addAttribute("PaymentTypes", pTypes);
+    }
+
+    // request handler methods
+
+    @GetMapping("/history")
+    public String orderHistoryGet(Model model) {
+        Customer c = loginService.getCustomer();
+        List<CustomerOrder> orders = pizzaService.getOrders(c);
+        IO.println("#orders = " + orders.size());
+        model.addAttribute("orders", orders);
+        return "order/history";
+    }
+
+    @GetMapping("/{orderId}")
+    public String orderViewGet(Model model, @PathVariable int orderId) throws Exception {
+        CustomerOrder order = findOrder(model, orderId);
+        IO.println("View order = " + order);
+        return "order/view";
+    }
+
+    @GetMapping("/create")
+    public String orderCreateGet(Model model) {
+        CustomerOrder order = new CustomerOrder();
+        addSizeAndCrust(model);
+        model.addAttribute("order", order);
+        model.addAttribute("vmPizza", new PizzaViewModel(order));
+        return "order/edit";
+    }
+
+    @GetMapping("/{orderId}/edit")
+    public String orderEditGet(Model model, @PathVariable int orderId) throws Exception {
+        CustomerOrder order = findOrderEdit(model, orderId);
+        IO.println("Edit order = " + order);
+        addSizeAndCrust(model);
+        model.addAttribute("vmPizza", new PizzaViewModel(order));
+        return "order/edit";
+    }
+
+    @PostMapping({"/{orderId}/edit", "/create"})
+    public String orderEditPost(
+            Model model,
+            @PathVariable(required = false) Integer orderId,
+            @Valid @ModelAttribute("vmPizza") PizzaViewModel vmPizza,
+            BindingResult result) throws Exception {
+
+        IO.println("edit order POST, " + vmPizza);
+
+        // TODO: Step 4 - validate the fields in vmPizza
+
+        CustomerOrder order = new CustomerOrder();
+
+        // TODO: Step 4 - create or retrieve a CustomerOrder instance
+
+        if (result.hasErrors()) {
+            IO.println("  *** not valid");
+            for (ObjectError error : result.getAllErrors())
+                IO.println("  " + error);
+            addSizeAndCrust(model);
+            model.addAttribute("order", order);
+//            dumpModelAttributes(model);
+            return "order/edit";
+        }
+
+        // TODO: Step 4 - transfer fields from vmPizza to order
+
+        // TODO: Step 4 - save the order in the database
+
+        // re-direct is required to change URL in address bar
+        return "redirect:/order/" + order.getId() + "/edit";
+    }
+
+    // here we are doing DELETE without confirmation,
+    // so it happens on GET, rather than POST
+    //
+    @GetMapping("/{id}/delete")
+    public String pizzaDelete(Model model, @PathVariable("id") int orderId) throws Exception {
+        CustomerOrder order = findOrderEdit(model, orderId);
+        pizzaService.deleteOrder(order);
+        return "redirect:/";
+    }
+
+    @GetMapping("/{id}/confirm")
+    public String confirmGet(Model model, @PathVariable("id") int orderId) throws Exception {
+        CustomerOrder order = findOrderEdit(model, orderId);
+        model.addAttribute("order", order);
+        addOrderAndPaymentTypes(model);
+        return "order/confirm";
+    }
+
+    @PostMapping("/{id}/confirm")
+    public String confirmPost(Model model,
+            @Valid @ModelAttribute("order") CustomerOrder order,
+            BindingResult result) throws Exception {
+
+        IO.println("confirm POST, order=" + order);
+
+        // TODO: Step 5 - validate the tip & payment
+
+        if (result.hasErrors()) {
+            IO.println("  not valid");
+            for (ObjectError error : result.getAllErrors())
+                IO.println("  " + error);
+            addOrderAndPaymentTypes(model);
+//            dumpModelAttributes(model);
+            return "order/confirm";
+        }
+
+        // TODO: Step 5 - retrieve the CustomerOrder instance
+
+        // TODO: Step 5 - transfer fields from the Confirm FORM
+
+        // TODO: Step 5 - save the order in the database
+        // set the order status
+        // complete CustomerOrder.computePickupTime()
+
+        return "order/view";
+    }
+}

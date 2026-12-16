@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:insert="~{fragments/head.html}"></head>
+<body>
+<header th:insert="~{fragments/nav.html}"></header>
+
+<a th:href="@{/order/history}">Order History</a><br>
+<br>
+
+<!--/*@thymesVar id="order" type="ITSD.entity.CustomerOrder"*/-->
+<!--/*@thymesVar id="vmPizza" type="ITSD.viewModel.PizzaViewModel"*/-->
+<!--/*@thymesVar id="PizzaSizes" type="List<ITSD.entity.PizzaSize>"*/-->
+<!--/*@thymesVar id="PizzaCrusts" type="List<ITSD.entity.PizzaCrust>"*/-->
+
+<form method="post" th:object="${vmPizza}" style="border: 1px solid black; width: 350px">
+    <table>
+        <tr th:if="${order.id != 0}">
+            <td>Order #:</td><td th:text="${order.id}"></td>
+        </tr>
+
+        <tr>
+            <td>Quantity:</td>
+            <td><input th:field="*{quantity}" type="number" required autofocus></td>
+        </tr>
+        <tr>
+            <td></td>
+            <td class="error" th:errors="*{quantity}"></td>
+        </tr>
+
+        <tr>
+            <td>Pizza Size:</td>
+            <td><select th:field="*{pizzaSize}" >
+                <option value="">Select Size</option>
+                <option th:each="s : ${PizzaSizes}"
+                        th:value="${s.id}"
+                        th:text="${s.name + ' (' + #numbers.formatCurrency(s.price) + ')'}"
+                >
+                </option>
+                </select>
+                <div class="error" th:errors="*{pizzaSize}"></div>
+            </td>
+        </tr>
+        <tr>
+            <td>Pizza Crust:</td>
+            <td><select th:field="*{pizzaCrust}" >
+                <option value="">Select Crust</option>
+                <option th:each="c : ${PizzaCrusts}"
+                        th:value="${c.id}"
+                        th:text="${c.name + ' (' + #numbers.formatCurrency(c.price) + ')'}"
+                >
+                </option>
+            </select>
+                <div class="error" th:errors="*{pizzaCrust}"></div>
+            </td>
+        </tr>
+        <tr></tr>
+        <tr><td></td><td><input type="submit" value="Update"></td>
+        <tr></tr>
+        <tr><td>Sub Total:</td>  <td th:text="${#numbers.formatCurrency(order.subTotal)}"></td></tr>
+        <tr><td>HST:</td>        <td th:text="${#numbers.formatCurrency(order.hst)}"></td></tr>
+        <tr><td>Grand Total:</td><td th:text="${#numbers.formatCurrency(order.grandTotal)}"></td></tr>
+    </table>
+</form>
+<br>
+
+<!--TODO: Step 5 - add links for Checkout and Delete-->
+
+</body>
+</html>

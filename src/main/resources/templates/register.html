@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:insert="~{fragments/head.html}"></head>
+<body>
+<header th:insert="~{fragments/nav.html}"></header>
+
+<!--/*@thymesVar id="vmLogin" type="ITSD.viewModel.LoginViewModel"*/-->
+
+<form method="post" th:object="${vmLogin}">
+    <table>
+        <tr><td>User Name:</td><td><input type="text" th:field="*{username}" autofocus></td></tr>
+        <tr><td class="error" colspan="2" th:errors="*{username}"></td></tr>
+
+        <tr><td>EMail:</td><td><input type="email" th:field="*{email}"></td></tr>
+        <tr><td class="error" colspan="2" th:errors="*{email}"></td></tr>
+
+        <tr><td>Password1:</td><td><input type="password" th:field="*{password}"></td></tr>
+        <tr><td class="error" colspan="2" th:errors="*{password}"></td></tr>
+
+        <tr><td>Password2:</td><td><input type="password" th:field="*{password2}"></td></tr>
+        <tr><td class="error" colspan="2" th:errors="*{password2}"></td></tr>
+
+        <tr><td></td><td><input type="submit" value="Register"></td>
+    </table>
+</form>
+</body>
+</html>
