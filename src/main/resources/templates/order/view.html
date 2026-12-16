@@ -1,39 +1,98 @@
-<!DOCTYPE html>
+<!doctype html>
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
-<head th:insert="~{fragments/head.html}"></head>
-<body>
-<header th:insert="~{fragments/nav.html}"></header>
+    <head th:insert="~{fragments/head.html}"></head>
+    <body>
+        <header th:insert="~{fragments/nav.html}"></header>
 
-<a th:href="@{/order/history}">Order History</a><br>
-<br>
+        <a th:href="@{/order/history}">Order History</a><br />
+        <br />
 
-<!--/*@thymesVar id="order" type="ITSD.entity.CustomerOrder"*/-->
+        <!--/*@thymesVar id="order" type="ITSD.entity.CustomerOrder"*/-->
 
-<form method="post" th:object="${order}">
-    <div style="display: flex">
-        <div style="">
+        <form method="post" th:object="${order}">
+            <div style="display: flex">
+                <div style="">
+                    <table>
+                        <tr>
+                            <td>Order #:</td>
+                            <td th:text="*{id}"></td>
+                        </tr>
+                        <tr>
+                            <td>Status:</td>
+                            <td th:text="*{orderStatus}"></td>
+                        </tr>
+                        <tr>
+                            <td>Type:</td>
+                            <td th:text="*{orderType}"></td>
+                        </tr>
+                        <tr>
+                            <td>Order Date:</td>
+                            <td
+                                th:text="*{#temporals.format(orderDate, 'dd MMM,yyyy')}"
+                            ></td>
+                        </tr>
+                        <tr>
+                            <td>Pickup:</td>
+                            <td th:text="*{pickupTime}"></td>
+                        </tr>
+                        <tr>
+                            <td>#Pizzas:</td>
+                            <td th:text="*{quantity}"></td>
+                        </tr>
+                    </table>
+                </div>
+                <div style="width: 50px"></div>
+                <div style="">
+                    <table>
+                        <tr>
+                            <td>Sub Total:</td>
+                            <td
+                                th:text="*{#numbers.formatCurrency(subTotal)}"
+                            ></td>
+                        </tr>
+                        <tr>
+                            <td>HST:</td>
+                            <td th:text="*{#numbers.formatCurrency(hst)}"></td>
+                        </tr>
+                        <tr>
+                            <td>Grand Total:</td>
+                            <td
+                                th:text="*{#numbers.formatCurrency(grandTotal)}"
+                            ></td>
+                        </tr>
+                        <tr>
+                            <td>Tip:</td>
+                            <td th:text="*{#numbers.formatCurrency(tip)}"></td>
+                        </tr>
+                        <tr>
+                            <td>Amount Paid:</td>
+                            <td
+                                th:text="*{#numbers.formatCurrency(tip + grandTotal)}"
+                            ></td>
+                        </tr>
+                        <tr>
+                            <td>Payment:</td>
+                            <td th:text="*{paymentType}"></td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+            <hr />
             <table>
-                <tr><td>Order #:</td>    <td th:text="*{id}"></td></tr>
-                <tr><td>#Pizzas:</td>    <td th:text="*{quantity}"></td></tr>
+                <tr>
+                    <th>Qty</th>
+                    <th>Pizza</th>
+                    <th>Each</th>
+                    <th>Total</th>
+                </tr>
+                <tr>
+                    <td th:text="*{quantity}"></td>
+                    <td th:text="*{description}"></td>
+                    <td th:text="*{#numbers.formatCurrency(priceEach)}"></td>
+                    <td th:text="*{#numbers.formatCurrency(subTotal)}"></td>
+                </tr>
             </table>
-        </div>
-        <div style="width: 50px"></div>
-        <div style="">
-            <table>
-                <tr><td>Sub Total:</td>  <td th:text="*{#numbers.formatCurrency(subTotal)}"></td></tr>
-            </table>
-        </div>
-    </div>
-    <hr>
-    <table>
-        <tr><th>Qty</th><th>Pizza</th><th>Each</th><th>Total</th></tr>
-        <tr>
-            <td th:text="*{quantity}"></td>
-            <td th:text="*{description}"></td>
-            <td th:text="*{#numbers.formatCurrency(priceEach)}"></td>
-            <td th:text="*{#numbers.formatCurrency(subTotal)}"></td>
-        </tr>
-    </table>
-</form>
-</body>
+        </form>
+    </body>
 </html>
+
