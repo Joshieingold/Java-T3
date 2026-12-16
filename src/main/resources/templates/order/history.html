@@ -1,26 +1,37 @@
-<!DOCTYPE html>
+<!doctype html>
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
-<head th:insert="~{fragments/head.html}"></head>
-<body>
-<header th:insert="~{fragments/nav.html}"></header>
+    <head th:insert="~{fragments/head.html}"></head>
+    <body>
+        <header th:insert="~{fragments/nav.html}"></header>
 
-<!--/*@thymesVar id="orders" type="List<ITSD.entity.CustomerOrder>"*/-->
+        <!--/*@thymesVar id="orders" type="List<ITSD.entity.CustomerOrder>"*/-->
 
-<h3>Order History</h3>
-<table>
-    <!-- TODO: Step 2 - add details to the table -->
-    <tr>
-        <th>Order#</th>
-        <th># Pizzas</th>
-    </tr>
-    <tr th:each="o : ${orders}">
-        <td th:text="${o.id}"></td>
-        <td th:text="${o.quantity}"></td>
-        <td>
-            <a th:href="@{/order/{o}(o=${o.id})}" >View</a>
-            <!-- TODO: Step 2 - add edit link when appropriate -->
-        </td>
-    </tr>
-</table>
-</body>
+        <h3>Order History</h3>
+        <table>
+            <tr>
+                <th>Order#</th>
+                <th>Status</th>
+                <th>Date</th>
+                <th># Pizzas</th>
+                <th>Grand Total</th>
+                <th>Actions</th>
+            </tr>
+            <tr th:each="o : ${orders}">
+                <td th:text="${o.id}"></td>
+                <td th:text="${o.orderStatus}"></td>
+                <td th:text="${#temporals.formatISO(o.orderDate)}"></td>
+                <td th:text="${o.quantity}"></td>
+                <td th:text="${#numbers.formatCurrency(o.computePrice())}"></td>
+                <td>
+                    <a th:href="@{/order/{o}(o=${o.id})}">View</a>
+                    <a
+                        th:if="${o.canEdit()}"
+                        th:href="@{/order/{o}/edit/(o=${o.id})}"
+                        >Edit</a
+                    >
+                </td>
+            </tr>
+        </table>
+    </body>
 </html>
+

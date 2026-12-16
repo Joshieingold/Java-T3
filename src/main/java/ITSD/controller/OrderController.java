@@ -52,8 +52,10 @@ public class OrderController {
     private CustomerOrder findOrderEdit(Model model, int orderId)
         throws Exception {
         CustomerOrder order = findOrder(model, orderId);
-        // TODO: Step 2 - check that the order is editable, throw an exception
-        // if not
+        if (!order.canEdit()) {
+
+            throw new Exception("This order is unable to edited");
+        }
         return order;
     }
 
