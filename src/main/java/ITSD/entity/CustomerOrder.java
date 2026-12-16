@@ -79,9 +79,7 @@ public class CustomerOrder {
                    .setScale(2, RoundingMode.HALF_UP));
 
         setGrandTotal(this.getSubTotal().add((this.getHst())));
-        if (getOrderStatus().equals(OrderStatus.DELIVERED)) {
-            setAmountPaid(getGrandTotal().add(getTip()));
-        }
+        setAmountPaid(getGrandTotal().add(getTip()));
     }
 
     public void computePickupTime() {
